@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Household Budget Site</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div class="who">
+          <h1>The Miller Household Budget</h1>
+          <p>A worked example household — two adults, one child · Portland, OR. Every figure below is sample data: swap in your own pay, bills and spending and the whole site recalculates.</p>
+        </div>
+        <div class="monthpick">
+          <label for="monthSel">Month</label>
+          <select id="monthSel" class="num">
+            <option value="2026-09">September 2026</option>
+            <option value="2026-10">October 2026</option>
+            <option value="2026-11" selected>November 2026</option>
+          </select>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Budget sections">
+        <button role="tab" aria-selected="true" data-page="overview">Overview</button>
+        <button role="tab" aria-selected="false" data-page="budget">Budget plan</button>
+        <button role="tab" aria-selected="false" data-page="transactions">Transactions</button>
+        <button role="tab" aria-selected="false" data-page="bills">Bills</button>
+        <button role="tab" aria-selected="false" data-page="goals">Savings goals</button>
+        <button role="tab" aria-selected="false" data-page="tools">Calculators</button>
+        <button role="tab" aria-selected="false" data-page="report">Monthly report</button>
+      </nav>
+
+      <main>
+        <!-- ============ OVERVIEW ============ -->
+        <section class="page active" id="page-overview" role="tabpanel">
+          <div class="grid kpis" id="kpis"></div>
+
+          <div class="grid cols-2" style="margin-top:14px">
+            <div class="card">
+              <h3>Where the money went</h3>
+              <div class="chart-box" id="donutBox"></div>
+              <ul class="legend" id="donutLegend"></ul>
+            </div>
+            <div>
+              <div class="card">
+                <h3>Budget health</h3>
+                <div id="healthBox"></div>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h3>Needs · Wants · Savings <span class="hint">(50 / 30 / 20 guide)</span></h3>
+                <div id="ruleBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid cols-2" style="margin-top:14px">
+            <div class="card">
+              <h3>Coming bills</h3>
+              <div id="miniBills"></div>
+              <p style="margin:12px 0 0"><button class="btn secondary small" data-goto="bills">See all bills</button></p>
+            </div>
+            <div class="card">
+              <h3>Latest activity</h3>
+              <div id="recentTx"></div>
+              <p style="margin:12px 0 0"><button class="btn secondary small" data-goto="transactions">See all transactions</button></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ BUDGET PLAN ============ -->
+        <section class="page" id="page-budget" role="tabpanel">
+          <div class="page-head">
+            <h2>Budget plan</h2>
+            <p>Every category has a monthly limit. Change a limit and the totals, bars and health score update everywhere. Spending is filled in automatically from your transactions.</p>
+          </div>
+          <div class="card">
+            <div id="catList"></div>
+            <div class="cat" style="border-top:2px solid var(--ink); margin-top:6px">
+              <div class="cat-head">
+                <span class="cat-name">Total planned</span>
+                <span class="cat-figs num" id="budgetTotals"></span>
+              </div>
+            </div>
+          </div>
+          <form class="panel" id="addCatForm" style="margin-top:14px">
+            <h3 style="font-family:Georgia,serif; margin:0 0 12px">Add a category</h3>
+            <div class="form-grid">
+              <label class="field wide">Category name
+                <input required name="name" type="text" placeholder="e.g. Pets" maxlength="30" />
+              </label>
+              <label class="field">Monthly limit ($)
+                <input required name="budget" type="number" min="1" step="1" placeholder="150" />
+              </label>
+              <label class="field">Counts as
+                <select name="kind">
+                  <option value="need">Need</option>
+                  <option value="want">Want</option>
+                  <option value="saving">Saving</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Add category</button>
+              <span class="msg" id="addCatMsg" role="status"></span>
+            </div>
+          </form>
+        </section>
+
+        <!-- ============ TRANSACTIONS ============ -->
+        <section class="page" id="page-transactions" role="tabpanel">
+          <div class="page-head">
+            <h2>Transactions</h2>
+            <p>Everything the household earned and spent in the selected month. Add an entry and the budget plan, charts and report recalculate immediately.</p>
+          </div>
+          <form class="panel" id="addTxForm">
+            <h3 style="font-family:Georgia,serif; margin:0 0 12px">Add a transaction</h3>
+            <div class="form-grid">
+              <label class="field">Date
+                <input required name="date" type="date" id="txDate" />
+              </label>
+              <label class="field wide">Description
+                <input required name="desc" type="text" placeholder="e.g. Market Basket weekly shop" maxlength="60" />
+              </label>
+              <label class="field">Type
+                <select name="type" id="txType">
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </label>
+              <label class="field wide">Category
+                <select name="cat" id="txCat"></select>
+              </label>
+              <label class="field">Amount ($)
+                <input required name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" />
+              </label>
+              <label class="field">Paid from
+                <select name="account">
+                  <option>Joint checking</option>
+                  <option>Alex card ··4417</option>
+                  <option>Sam card ··9023</option>
+                  <option>Cash</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Add transaction</button>
+              <span class="msg" id="addTxMsg" role="status"></span>
+            </div>
+          </form>
+
+          <div class="card" style="margin-top:14px">
+            <div class="tx-tools">
+              <input type="search" id="txSearch" placeholder="Search description…" aria-label="Search transactions" />
+              <select id="txFilterCat" aria-label="Filter by category"><option value="">All categories</option></select>
+              <select id="txFilterType" aria-label="Filter by type">
+                <option value="">Income &amp; expenses</option>
+                <option value="expense">Expenses only</option>
+                <option value="income">Income only</option>
+              </select>
+            </div>
+            <p class="hint num" id="txSummary" style="margin:0 0 6px"></p>
+            <div id="txList"></div>
+          </div>
+        </section>
+
+        <!-- ============ BILLS ============ -->
+        <section class="page" id="page-bills" role="tabpanel">
+          <div class="page-head">
+            <h2>Bills &amp; due dates</h2>
+            <p>Fixed household bills for the current cycle. Mark a bill paid when the money leaves the account — the unpaid total below is what still has to be covered before the next payday.</p>
+          </div>
+          <div class="grid kpis" style="grid-template-columns:repeat(3,1fr)" id="billKpis"></div>
+          <div class="card" style="margin-top:14px">
+            <div id="billList"></div>
+          </div>
+          <form class="panel" id="addBillForm" style="margin-top:14px">
+            <h3 style="font-family:Georgia,serif; margin:0 0 12px">Add a bill</h3>
+            <div class="form-grid">
+              <label class="field wide">Bill name
+                <input required name="name" type="text" placeholder="e.g. Water bill" maxlength="40" />
+              </label>
+              <label class="field">Amount ($)
+                <input required name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" />
+              </label>
+              <label class="field">Due date
+                <input required name="due" type="date" id="billDue" />
+              </label>
+              <label class="field wide">Notes
+                <input name="note" type="text" placeholder="e.g. Autopay from joint checking" maxlength="60" />
+              </label>
+              <label class="field">Repeats
+                <select name="freq">
+                  <option>Monthly</option>
+                  <option>Quarterly</option>
+                  <option>Yearly</option>
+                  <option>One-off</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Add bill</button>
+              <span class="msg" id="addBillMsg" role="status"></span>
+            </div>
+          </form>
+        </section>
+
+        <!-- ============ GOALS ============ -->
+        <section class="page" id="page-goals" role="tabpanel">
+          <div class="page-head">
+            <h2>Savings goals</h2>
+            <p>Four pots the household is filling. Add a contribution and the progress bar, the amount still needed and the monthly pace to hit the target date all update.</p>
+          </div>
+          <div class="grid cols-2" id="goalList"></div>
+          <form class="panel" id="addGoalForm" style="margin-top:14px">
+            <h3 style="font-family:Georgia,serif; margin:0 0 12px">Start a new goal</h3>
+            <div class="form-grid">
+              <label class="field wide">Goal name
+                <input required name="name" type="text" placeholder="e.g. Kitchen renovation" maxlength="40" />
+              </label>
+              <label class="field">Target ($)
+                <input required name="target" type="number" min="1" step="1" placeholder="5000" />
+              </label>
+              <label class="field">Already saved ($)
+                <input name="saved" type="number" min="0" step="1" value="0" />
+              </label>
+              <label class="field wide">Target date
+                <input required name="deadline" type="month" value="2027-06" />
+              </label>
+              <label class="field">Held in
+                <select name="account">
+                  <option>High-yield savings ··7781</option>
+                  <option>Joint checking</option>
+                  <option>Brokerage ··3305</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Add goal</button>
+              <span class="msg" id="addGoalMsg" role="status"></span>
+            </div>
+          </form>
+        </section>
+
+        <!-- ============ TOOLS ============ -->
+        <section class="page" id="page-tools" role="tabpanel">
+          <div class="page-head">
+            <h2>Calculators</h2>
+            <p>Four everyday money tools, pre-filled with this household's real numbers. Move a slider or change a figure and the answer updates as you type.</p>
+          </div>
+          <div class="grid cols-2">
+            <div class="card tool">
+              <h3>Emergency fund</h3>
+              <p class="hint">How many months of essential spending you could cover if income stopped. Financial planners usually suggest 3–6 months.</p>
+              <label class="field">Essential spending per month ($)
+                <input type="number" id="efMonthly" value="3560" min="0" step="10" />
+              </label>
+              <label class="field">Months of cover: <b class="num" id="efMonthsLabel">6</b>
+                <input type="range" id="efMonths" min="1" max="12" step="1" value="6" />
+              </label>
+              <label class="field">Already saved ($)
+                <input type="number" id="efSaved" value="8450" min="0" step="10" />
+              </label>
+              <div class="out" id="efOut"></div>
+            </div>
+
+            <div class="card tool">
+              <h3>Debt payoff</h3>
+              <p class="hint">When a balance clears at a fixed monthly payment, and what the interest costs you on the way.</p>
+              <label class="field">Balance owed ($)
+                <input type="number" id="dpBalance" value="4200" min="0" step="10" />
+              </label>
+              <label class="field">Interest rate (APR %)
+                <input type="number" id="dpApr" value="19.9" min="0" step="0.1" />
+              </label>
+              <label class="field">Monthly payment ($)
+                <input type="number" id="dpPay" value="250" min="0" step="5" />
+              </label>
+              <div class="out" id="dpOut"></div>
+            </div>
+
+            <div class="card tool">
+              <h3>Savings goal planner</h3>
+              <p class="hint">The fixed monthly amount that reaches a target on a chosen date, with a modest savings interest rate.</p>
+              <label class="field">Target amount ($)
+                <input type="number" id="sgTarget" value="3200" min="0" step="10" />
+              </label>
+              <label class="field">Already saved ($)
+                <input type="number" id="sgSaved" value="1875" min="0" step="10" />
+              </label>
+              <label class="field">Months to save: <b class="num" id="sgMonthsLabel">6</b>
+                <input type="range" id="sgMonths" min="1" max="60" step="1" value="6" />
+              </label>
+              <label class="field">Interest rate (APY %)
+                <input type="number" id="sgApy" value="4.1" min="0" step="0.1" />
+              </label>
+              <div class="out" id="sgOut"></div>
+            </div>
+
+            <div class="card tool">
+              <h3>Split a household bill</h3>
+              <p class="hint">Divide a shared cost fairly by income, so each person pays the same share of what they earn.</p>
+              <label class="field">Bill amount ($)
+                <input type="number" id="spAmount" value="301.60" min="0" step="0.01" />
+              </label>
+              <label class="field">Alex's monthly take-home ($)
+                <input type="number" id="spA" value="4280" min="0" step="10" />
+              </label>
+              <label class="field">Sam's monthly take-home ($)
+                <input type="number" id="spB" value="2560" min="0" step="10" />
+              </label>
+              <div class="out" id="spOut"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ REPORT ============ -->
+        <section class="page" id="page-report" role="tabpanel">
+          <div class="page-head">
+            <h2>Monthly report</h2>
+            <p>Six months of income against spending, the selected month broken down, and the handful of things worth knowing before next month's budget is set.</p>
+          </div>
+          <div class="card">
+            <h3>Income vs. spending — June to November 2026</h3>
+            <div class="chart-box" id="trendBox"></div>
+            <div class="split-legend">
+              <span><i style="background:var(--green)"></i>Income</span>
+              <span><i style="background:var(--amber)"></i>Spending</span>
+              <span>November is calculated live from this month's transactions; earlier months are closed books.</span>
+            </div>
+          </div>
+          <div class="grid cols-2" style="margin-top:14px">
+            <div class="card">
+              <h3>Month by month</h3>
+              <div style="overflow-x:auto">
+                <table class="report num">
+                  <thead><tr><th>Month</th><th>Income</th><th>Spent</th><th>Saved</th><th>Rate</th></tr></thead>
+                  <tbody id="reportRows"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Biggest expenses this month</h3>
+              <div id="topTx"></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <h3>What stands out</h3>
+            <div class="insight" id="insights"></div>
+            <div class="form-actions">
+              <button class="btn" id="csvBtn" type="button">Download this month's transactions (CSV)</button>
+              <button class="btn secondary" id="copyBtn" type="button">Copy month summary</button>
+              <span class="msg" id="reportMsg" role="status"></span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>Sample household ledger · Example figures for September–November 2026, ready to replace with your own.</span>
+        <span>Works fully offline — everything on this page is calculated in your browser.</span>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
