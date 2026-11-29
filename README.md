@@ -1,3 +1,10 @@
+[![make.fun](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
+[![Rank](https://make.fun/badge/best-household-budget-site-20261126-1457/ddcag056-svg/household-budget-site/rank.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
+[![Reward](https://make.fun/badge/best-household-budget-site-20261126-1457/ddcag056-svg/household-budget-site/reward.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
+
+[Make the best household budget site on make.fun](https://make.fun/bounty/best-household-budget-site-20261126-1457)
+
+这 4 行就是对的，你发回来的这版没错。
 # Household Budget Site
 
 A household budget website that runs offline in the browser.
